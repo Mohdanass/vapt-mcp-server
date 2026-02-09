@@ -37,3 +37,9 @@ flake8>=6.1.0
 
 # Java Bridge
 py4j>=0.10.9
+
+# Optional - Add these if needed later:
+# dnspython>=2.4.0        # DNS toolkit
+# scapy>=2.5.0            # Packet manipulation
+# paramiko>=3.3.0         # SSH library
+# cryptography>=41.0.0    # Crypto operations

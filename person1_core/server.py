@@ -6,12 +6,16 @@ Repository: github.com/Mohdanass/vapt-mcp-server
 """
 
 import sys
+import os
 from pathlib import Path
+from typing import Dict
+
+# Ensure project root is in path for imports
 sys.path.append(str(Path(__file__).parent.parent))
 
 from fastmcp import FastMCP
 from loguru import logger
-from typing import Dict
+from person1_core.orchestrator import VAPTOrchestrator
 
 # Configure logging
 logger.remove()
@@ -28,37 +32,29 @@ mcp = FastMCP("VAPT-MCP-Server")
 @mcp.tool()
 async def auto_scan(target: str, scan_type: str = "standard") -> Dict:
     """
-    🚀 Automated Security Scan
+    🚀 Automated Security Scan with Full Orchestration
     
     Args:
         target: IP or domain (e.g., "scanme.nmap.org")
         scan_type: quick/standard/full/stealth
     
     Returns:
-        Complete security assessment
+        Complete security assessment including Network, Web, and AI Analysis
     """
-    logger.info(f"Scanning {target} ({scan_type})")
+    logger.info(f"Starting orchestrated scan for {target} ({scan_type})")
     
-    result = {
-        "status": "success",
-        "target": target,
-        "scan_type": scan_type,
-        "message": "✅ MCP Server operational!",
-        "repository": "github.com/Mohdanass/vapt-mcp-server",
-        "next_steps": [
-            "Integrate network tools (Person 2)",
-            "Integrate web tools (Person 3)",
-            "Add AI analysis (Person 1)",
-            "Build Java engine (Person 4)"
-        ]
-    }
+    # Initialize the orchestrator
+    orchestrator = VAPTOrchestrator()
     
-    logger.success(f"Scan completed: {target}")
-    return result
+    # Run the full pipeline
+    results = await orchestrator.run_full_scan(target, scan_type)
+    
+    logger.success(f"Orchestrated scan completed for {target}")
+    return results
 
 @mcp.tool()
 async def list_tools() -> Dict:
-    """🔧 List available security tools"""
+    """🔧 List available security tools planned for the project"""
     return {
         "network_tools": ["nmap", "masscan", "amass", "dnsenum"],
         "web_tools": ["gobuster", "nikto", "nuclei", "wpscan"],
@@ -69,9 +65,12 @@ async def list_tools() -> Dict:
 
 @mcp.tool()
 async def health_check() -> Dict:
-    """❤️ Server health check"""
+    """❤️ Server health check and API environment verification"""
+    api_status = "Connected" if os.getenv("GEMINI_API_KEY") else "Missing API Key"
+    
     return {
         "status": "healthy",
+        "gemini_api": api_status,
         "version": "1.0.0-dev",
         "team_size": 4,
         "repository": "github.com/Mohdanass/vapt-mcp-server"
